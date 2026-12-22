@@ -62,7 +62,7 @@ The plugin offers three levels of "how much do I want to think about this?":
 | **`/claude-c-suite:<role> <question>`** | 1 (you pick) | cheap | "I already know this is a CTO question" |
 | **`/claude-c-suite:ceo <question>`** | 3 + synthesis | most | "I need trade-off resolution between perspectives" |
 
-`/ask` is the newest and the simplest. It scores all 11 CxO/Lead roles against your question, picks the single sharpest one, and answers from that lens. If your question genuinely needs multiple perspectives (e.g., "should we ship now or harden?"), `/ask` will **decline routing** and tell you to run `/ceo` instead. This honest decline is a feature — a wrong single-lens answer is more harmful than a redirect.
+`/ask` is the newest and the simplest. It scores all 12 CxO/Lead roles against your question, picks the single sharpest one, and answers from that lens. If your question genuinely needs multiple perspectives (e.g., "should we ship now or harden?"), `/ask` will **decline routing** and tell you to run `/ceo` instead. This honest decline is a feature — a wrong single-lens answer is more harmful than a redirect.
 
 ```
 /claude-c-suite:ask Is this SQL schema normalized correctly?
