@@ -106,7 +106,7 @@ Create the annotated template file at `~/.claude/claude-c-suite.json` if and onl
    ```json
    {
      "_comment_version": "Stamped at the plugin version that generated this file. Informational only — not used for strict compatibility gating. Regenerate via /claude-c-suite:config init after upgrading.",
-     "version": "1.6.0",
+     "version": "1.7.0",
 
      "_comment_language": "ISO 639-1 code for the default output language (en, ja, zh, ko, es, fr, de, ...). Remove this key or set it to null to revert to auto-detecting the language from the user's question.",
      "language": "en"

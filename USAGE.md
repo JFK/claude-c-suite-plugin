@@ -169,7 +169,7 @@ template. Edit it to set your preferred language:
 
 ```json
 {
-  "version": "1.5.0",
+  "version": "1.7.0",
   "language": "ja"
 }
 ```

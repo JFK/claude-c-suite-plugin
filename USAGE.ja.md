@@ -157,7 +157,7 @@ Codex のアダプタは `commands/` の元プロンプトを正本として読�
 
 ```json
 {
-  "version": "1.5.0",
+  "version": "1.7.0",
   "language": "ja"
 }
 ```

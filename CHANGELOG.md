@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-22 — "Codex & Hardening Pass"
+
 ### Added
 - Codex plugin support via `.codex-plugin/plugin.json` and thin skill
   adapters under `skills/`, one per existing C-Suite command.
