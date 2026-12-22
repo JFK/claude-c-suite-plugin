@@ -44,7 +44,7 @@ conventions:
 
 ### Required sections (in order)
 
-1. **Frontmatter** — `description` and `arguments` block
+1. **Frontmatter** — `description`, `argument-hint`, and (except `config`) `disallowed-tools: Edit, Write, NotebookEdit`
 2. **`## Trust boundary`** — keep verbatim across all commands
 3. **`## Language`** — reads `~/.claude/claude-c-suite.json` and
    applies the user's configured output language. The core instruction

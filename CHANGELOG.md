@@ -6,6 +6,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **CI**: `.github/workflows/audit.yml` runs `scripts/audit.py` on every
+  push to `main` and on pull requests.
+- **Audit checks**: namespaced sibling references, `disallowed-tools`
+  frontmatter, and the `/config init` version stamp.
+
+### Changed
+- **Frontmatter**: the undocumented `arguments:` object form is replaced
+  by `argument-hint`. Every command except `/config` now declares
+  `disallowed-tools: Edit, Write, NotebookEdit`.
+- **Cross-references** inside commands use the invocable form
+  `/claude-c-suite:<name>` instead of bare `/<name>`.
+- PhD Panel cross-references now include `/claude-phd-panel:sec`.
+- **Review order**: every role command now cross-references peer and
+  PhD Panel findings *before* presenting its findings, so they can
+  shape the output.
+- **Trust boundary** wording: operating instructions come from the
+  command file *and the user who invoked it* (it previously read as
+  excluding the user's own instructions).
+- `/audit` reports "not applicable" and stops when run outside the
+  plugin's own repository, instead of failing on a missing script.
+
+### Fixed
+- `/ask` and `/ceo` said there were 11 roles; there are 12.
+- Corrupted character in the `/ceo` cluster list (`CTO ↔ CSO`).
+- `/cso` named `pip audit`; the tool is `pip-audit`.
+- `/config init` template stamped `1.5.0` instead of the current version.
+- `/ask` pointed at `commands/ceo.md` for the cross-reference graph, a
+  file users do not have; the graph is now inline.
+- `/cso` now forbids reproducing secret values (path, line, and
+  variable name only).
+- `/pm` quotes its `gh api` URLs so `?` is not globbed by zsh.
+
 ## [1.6.0] — 2026-04-12 — "i18n Pass"
 
 ### Added

@@ -15,19 +15,46 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CMD_DIR = os.path.join(ROOT, "commands")
 
+COMMAND_NAMES = (
+    "qa-lead", "dx-lead", "config", "audit", "caio", "ask", "cdo", "ceo",
+    "cfo", "cio", "clo", "cmo", "coo", "cso", "cto", "pm",
+)
+
+# A bare `/cto` does not name a plugin command; the invocable form is
+# `/claude-c-suite:cto`. Paths such as `commands/ceo.md` are not matched.
+BARE_REF = re.compile(
+    r"(?<![A-Za-z0-9:/_.-])/(" + "|".join(COMMAND_NAMES) + r")(?![A-Za-z0-9_/:-])"
+)
+
+
+def _frontmatter(content: str) -> str:
+    """Return the YAML frontmatter block, or an empty string."""
+    if not content.startswith("---\n"):
+        return ""
+    end = content.find("\n---\n", 4)
+    return content[4:end] if end != -1 else ""
+
+
 # Each check is (key, label, predicate). The predicate receives the file
 # content as a string and returns True if the check passes.
 COMMAND_CHECKS = [
     ("frontmatter",
-     "Frontmatter (description + arguments)",
+     "Frontmatter (description + argument-hint)",
      lambda c: c.startswith("---\n")
-               and "description:" in c[:500]
-               and "arguments:" in c[:500]),
+               and "description:" in _frontmatter(c)
+               and "argument-hint:" in _frontmatter(c)),
+    ("read_only_tools",
+     "Frontmatter blocks edit tools (disallowed-tools)",
+     lambda c: "disallowed-tools: Edit, Write, NotebookEdit" in _frontmatter(c)),
+    ("namespaced_refs",
+     "Sibling commands referenced as /claude-c-suite:<name>",
+     lambda c: not BARE_REF.search(c)),
     ("trust_boundary",
      "## Trust boundary section",
      lambda c: "## Trust boundary" in c),
@@ -90,12 +117,14 @@ ROUTER_COMMANDS = {
 EXPECTED_COMMANDS = ROLE_COMMANDS | UTILITY_COMMANDS | ROUTER_COMMANDS
 
 # Subset of COMMAND_CHECKS that applies to utility commands.
-UTILITY_CHECK_KEYS = {"frontmatter", "trust_boundary", "ai_disclaimer"}
+UTILITY_CHECK_KEYS = {"frontmatter", "trust_boundary", "ai_disclaimer",
+                      "namespaced_refs"}
 
 # Subset of COMMAND_CHECKS that applies to router commands.
 # Same as role commands minus review_mode.
 ROUTER_CHECK_KEYS = {
-    "frontmatter", "trust_boundary", "language_section", "mode_detection",
+    "frontmatter", "read_only_tools", "namespaced_refs",
+    "trust_boundary", "language_section", "mode_detection",
     "question_mode", "scope_args", "cross_reference", "phd_panel_ref",
     "ai_disclaimer", "analysis_only",
 }
@@ -150,6 +179,14 @@ def audit_metadata() -> list[str]:
             f"marketplace.json version ({market_version})"
         )
 
+    # /config init writes a version stamp; it must follow the plugin version.
+    with open(os.path.join(CMD_DIR, "config.md")) as f:
+        if f'"version": "{plugin_version}"' not in f.read():
+            errors.append(
+                f"commands/config.md template version stamp != "
+                f"plugin.json version ({plugin_version})"
+            )
+
     for required in ("SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md",
                      "README.md", "README.ja.md", "AUDIT.md"):
         if not os.path.exists(os.path.join(ROOT, required)):
@@ -191,7 +228,7 @@ def main() -> int:
             total_checks += 1
             if not value:
                 failures.append(f"{fname}: {label}")
-    total_checks += 1 + 6  # version sync + 6 required documents
+    total_checks += 2 + 6  # version sync + config stamp + 6 required documents
     failures.extend(metadata_errors)
 
     if show_matrix:
